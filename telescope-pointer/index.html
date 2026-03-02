@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101418" />
+    <title>Telescope Pointer</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <h1>Telescope Pointer</h1>
+        <p class="subtitle">Alignez l'axe polaire d'une EQ2 sur Polaris.</p>
+      </header>
+
+      <section id="orientationWarning" class="banner hidden">
+        Mode portrait recommandé.
+      </section>
+
+      <section class="panel panel-tight">
+        <div class="top-status">
+          <span id="platformBadge" class="chip">Détection…</span>
+          <span id="secureContextBadge" class="chip">Contexte non vérifié</span>
+          <span id="sensorStateBadge" class="chip">Inactif</span>
+        </div>
+        <p id="permissionHint" class="muted">
+          Touchez le bouton pour demander l’accès aux capteurs.
+        </p>
+        <button id="activateSensorsBtn" class="action-button primary">
+          Activer capteurs
+        </button>
+        <p id="permissionStatus" class="status-line">En attente d’activation.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>Réglage EQ2</h2>
+          <div class="compact-actions">
+            <button id="useLocationBtn" class="action-button ghost">
+              Ma position
+            </button>
+            <button id="audioGuidanceBtn" class="action-button ghost">
+              Son guidance
+            </button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Latitude</span>
+            <input
+              id="latitudeInput"
+              type="number"
+              inputmode="decimal"
+              step="0.0001"
+              min="-90"
+              max="90"
+              value="48.7"
+            />
+          </label>
+          <label class="field">
+            <span>Longitude</span>
+            <input
+              id="longitudeInput"
+              type="number"
+              inputmode="decimal"
+              step="0.0001"
+              min="-180"
+              max="180"
+              value="2.3"
+            />
+          </label>
+        </div>
+
+        <p id="locationStatus" class="status-line">Position manuelle active.</p>
+        <div class="top-status top-status-two">
+          <span id="flowStepBadge" class="chip">Étape: capteurs</span>
+          <span id="stabilityBadge" class="chip">Stabilité: --</span>
+        </div>
+        <p id="flowHint" class="status-line">
+          Activez les capteurs puis suivez les étapes de calibration.
+        </p>
+        <p id="eq2Hint" class="status-line">
+          But final : vis d'altitude et d'azimut réglées, puis verrouillées sur Polaris.
+        </p>
+
+        <section class="process-list" aria-label="Processus de calibration">
+          <article id="processHorizontal" class="process-step">
+            <span class="process-index">1</span>
+            <div class="process-copy">
+              <strong>Table horizontale</strong>
+              <p>Pose le téléphone à plat sur une table puis valide.</p>
+            </div>
+            <span id="processHorizontalState" class="process-state">À faire</span>
+          </article>
+          <article id="processNorth" class="process-step">
+            <span class="process-index">2</span>
+            <div class="process-copy">
+              <strong>Nord sur la table</strong>
+              <p>Sans bouger la table, tourne le téléphone vers le nord puis valide.</p>
+            </div>
+            <span id="processNorthState" class="process-state">À faire</span>
+          </article>
+          <article id="processMount" class="process-step">
+            <span class="process-index">3</span>
+            <div class="process-copy">
+              <strong>Téléphone sur le tube, tube horizontal</strong>
+              <p>Scotche le téléphone dans la longueur du télescope, mets le tube horizontal puis valide.</p>
+            </div>
+            <span id="processMountState" class="process-state">À faire</span>
+          </article>
+          <article id="processFinder" class="process-step">
+            <span class="process-index">4</span>
+            <div class="process-copy">
+              <strong>Polaris dans le viseur</strong>
+              <p>Utilise seulement les deux vis EQ2, puis valide quand Polaris est dedans.</p>
+            </div>
+            <span id="processFinderState" class="process-state">À faire</span>
+          </article>
+        </section>
+
+        <section id="closeModeBanner" class="focus-banner hidden">
+          <strong>Presque bon</strong>
+          <p id="closeModeText">Faites de très petits ajustements.</p>
+        </section>
+
+        <div class="simple-grid">
+          <article class="simple-card">
+            <span class="metric-label">Cible</span>
+            <strong id="targetAltitudeValue">48.7°</strong>
+            <small>Altitude</small>
+          </article>
+          <article class="simple-card">
+            <span class="metric-label">Cible</span>
+            <strong id="targetAzimuthValue">0.0°</strong>
+            <small>Azimut</small>
+          </article>
+          <article class="simple-card">
+            <span class="metric-label">Actuel</span>
+            <strong id="currentAltitudeValue">--</strong>
+            <small>Altitude</small>
+          </article>
+          <article class="simple-card">
+            <span class="metric-label">Actuel</span>
+            <strong id="currentAzimuthValue">--</strong>
+            <small>Azimut</small>
+          </article>
+        </div>
+
+        <div class="guidance-output">
+          <article class="direction-card direction-main">
+            <span class="metric-label">Vis altitude</span>
+            <strong id="altitudeDirection">En attente</strong>
+            <p id="altitudeDelta">Δ --</p>
+          </article>
+          <article class="direction-card direction-main">
+            <span class="metric-label">Vis azimut</span>
+            <strong id="azimuthDirection">En attente</strong>
+            <p id="azimuthDelta">Δ --</p>
+          </article>
+        </div>
+
+        <div class="compass-frame">
+          <svg
+            id="guidanceCompass"
+            viewBox="0 0 240 240"
+            role="img"
+            aria-label="Compas de guidance"
+          >
+            <defs>
+              <marker
+                id="arrowHead"
+                markerWidth="8"
+                markerHeight="8"
+                refX="5"
+                refY="4"
+                orient="auto"
+              >
+                <polygon points="0 0, 8 4, 0 8" fill="#ff7a59"></polygon>
+              </marker>
+            </defs>
+            <circle cx="120" cy="120" r="94" class="compass-ring"></circle>
+            <circle cx="120" cy="120" r="6" class="compass-center"></circle>
+            <line x1="120" y1="20" x2="120" y2="220" class="compass-axis"></line>
+            <line x1="20" y1="120" x2="220" y2="120" class="compass-axis"></line>
+            <text x="120" y="18" text-anchor="middle" class="compass-label">N</text>
+            <line
+              id="headingNeedle"
+              x1="120"
+              y1="120"
+              x2="120"
+              y2="44"
+              class="heading-needle"
+            ></line>
+            <line
+              id="guidanceArrow"
+              x1="120"
+              y1="120"
+              x2="120"
+              y2="120"
+              class="guidance-arrow"
+              marker-end="url(#arrowHead)"
+            ></line>
+          </svg>
+        </div>
+
+        <div class="meta-lines">
+          <p id="polarisMeta" class="muted">
+            Polaris J2000: RA 02h31m49s, Dec +89°15′51″.
+          </p>
+          <p class="muted">
+            Heure sidérale: <strong id="lstValue">--</strong> · Position:
+            <strong id="locationValue">48.7°, 2.3°</strong>
+          </p>
+          <p id="audioStatus" class="status-line">Son guidance inactif.</p>
+          <p id="wakeLockStatus" class="status-line">
+            Wake Lock indisponible ou non demandé.
+          </p>
+        </div>
+
+        <div class="compact-actions compact-actions-bottom">
+          <button id="fullscreenBtn" class="action-button ghost">
+            Plein écran
+          </button>
+          <button id="wakeLockBtn" class="action-button ghost">
+            Wake Lock
+          </button>
+        </div>
+      </section>
+
+      <details id="calibrationDetails" class="panel details-panel">
+        <summary>Calibration</summary>
+        <p class="muted">
+          Le process suit le geste réel : table horizontale, nord sur table, téléphone fixé au tube avec tube horizontal pour apprendre le biais mécanique, puis recherche de Polaris avec les deux vis de la monture EQ2.
+        </p>
+        <div class="stack">
+          <button id="calibrateHorizontalBtn" class="action-button">
+            1. Téléphone à plat sur la table
+          </button>
+          <button id="calibrateNorthBtn" class="action-button">
+            2. Téléphone orienté vers le nord
+          </button>
+          <button id="confirmMountBtn" class="action-button">
+            3. Téléphone fixé au tube, tube horizontal
+          </button>
+          <button id="confirmFinderBtn" class="action-button">
+            4. Polaris dans le viseur
+          </button>
+          <button id="resetCalibrationBtn" class="action-button ghost">
+            Réinitialiser calibration
+          </button>
+        </div>
+        <div id="calibrationSummary" class="summary-box"></div>
+      </details>
+
+      <details id="rawDataDetails" class="panel details-panel">
+        <summary>Mesures brutes</summary>
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <span class="metric-label">alpha</span>
+            <strong id="alphaValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">beta</span>
+            <strong id="betaValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">gamma</span>
+            <strong id="gammaValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">absolute</span>
+            <strong id="absoluteValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">pitch</span>
+            <strong id="pitchValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">roll</span>
+            <strong id="rollValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">yaw</span>
+            <strong id="yawValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Fréquence</span>
+            <strong id="updateRateValue">5 Hz</strong>
+          </article>
+        </div>
+      </details>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
